@@ -38,6 +38,13 @@ jobs:
       - name: Sync Android project
         run: npx cap sync android
 
+      - name: Add native launcher integration
+        run: |
+          mkdir -p android/app/src/main/java/com/raghav/oneui95
+          cp scripts/MainActivity.java android/app/src/main/java/com/raghav/oneui95/MainActivity.java
+          cp scripts/InstalledAppsPlugin.java android/app/src/main/java/com/raghav/oneui95/InstalledAppsPlugin.java
+          python3 scripts/patch-android-manifest.py
+
       - name: Build APK
         run: |
           cd android
