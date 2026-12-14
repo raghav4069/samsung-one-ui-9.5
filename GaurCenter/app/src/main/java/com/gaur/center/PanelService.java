@@ -40,7 +40,7 @@ public class PanelService extends Service {
         return START_STICKY;
     }
     @Override public IBinder onBind(Intent i){return null;}
-    private WindowManager.LayoutParams lp(int w,int h,int gravity,int flags){return new WindowManager.LayoutParams(w,h,type(),flags,PixelFormat.TRANSLUCENT,gravity);}
+    private WindowManager.LayoutParams lp(int w,int h,int gravity,int flags){WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,type(),flags,PixelFormat.TRANSLUCENT);p.gravity=gravity;return p;}
     private void addHandle(boolean left){
         View v=new View(this); v.setBackgroundColor(Color.TRANSPARENT);
         WindowManager.LayoutParams p=lp(dp(26),-1,(left?Gravity.LEFT:Gravity.RIGHT)|Gravity.TOP,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
