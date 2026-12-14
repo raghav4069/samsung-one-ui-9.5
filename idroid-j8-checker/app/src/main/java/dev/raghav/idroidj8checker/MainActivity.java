@@ -83,7 +83,7 @@ public class MainActivity extends Activity {
                 isJ8 ? Color.rgb(255,145,145) : Color.rgb(255,211,125), true, 8);
         if (isJ8) {
             addLine(result, "Galaxy J8 uses the Snapdragon 450 platform with Cortex-A53 CPU cores. iDroid v0.8 documents that older Cortex-A53/A73 cores lack the required LSE atomic instructions and are unsupported.", 14, Color.WHITE, false, 10);
-            addLine(result, "Reducing speed, compressing files, or changing app settings cannot add missing CPU instructions. The J8 is therefore not a supported iDroid host.", 14, Color.LTGRAY, false, 10);
+            addLine(result, "This is a hardware limitation, not a setting that can be switched off. A slower mode, smaller APK, or compressed files cannot create LSE instructions. The J8 cannot host iDroid v0.8.", 14, Color.LTGRAY, false, 10);
         } else {
             addLine(result, "This checker reports basic Android device details only. It does not perform a verified CPU LSE or kernel-capability test. Check the upstream iDroid requirements before attempting installation.", 14, Color.WHITE, false, 10);
         }
@@ -95,6 +95,12 @@ public class MainActivity extends Activity {
         addLine(requirements, "• 6 GB RAM minimum for iOS (8 GB recommended; 4 GB experimental)", 14, Color.WHITE, false, 6);
         addLine(requirements, "• 50 GB free storage", 14, Color.WHITE, false, 6);
         addLine(requirements, "• Android 10 uses CPU rendering; Vulkan acceleration requires Android 11+", 14, Color.WHITE, false, 6);
+
+        LinearLayout limits = card(root);
+        addLine(limits, "WHAT CAN BE OPTIMIZED?", 12, Color.rgb(133,190,255), true, 0);
+        addLine(limits, "App download size and the checker's memory use can be kept small. Those changes only make this checker lighter; they do not make iDroid compatible.", 14, Color.WHITE, false, 10);
+        addLine(limits, "What cannot be reduced by an app update: the CPU's missing LSE instructions and the required kernel support. These are host-device capabilities.", 14, Color.LTGRAY, false, 10);
+        addLine(limits, "J8 verdict: checker runs on the phone; iDroid v0.8 does not.", 14, Color.rgb(255,190,150), true, 10);
 
         addLine(root, "This is an informational checker, not an iOS emulator and not an installer. No special permissions or background services are used.", 12, Color.rgb(170,181,199), false, 18);
         addLine(root, "Upstream requirements: github.com/tiann/iDroid (v0.8)", 12, Color.rgb(133,190,255), false, 8);
