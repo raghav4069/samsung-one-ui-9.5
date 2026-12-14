@@ -2,124 +2,202 @@ package dev.raghav.idroidj8checker;
 
 import android.app.Activity;
 import android.os.Bundle;
-import android.os.Build;
-import android.os.Environment;
-import android.os.StatFs;
 import android.graphics.Color;
 import android.graphics.Typeface;
+import android.graphics.drawable.GradientDrawable;
+import android.content.Intent;
+import android.net.Uri;
+import android.media.AudioManager;
 import android.view.Gravity;
-import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
-import java.util.Locale;
+import android.view.View;
+import android.widget.*;
 
 public class MainActivity extends Activity {
-    private int dp(float value) { return (int)(value * getResources().getDisplayMetrics().density + 0.5f); }
+    private final int bg = Color.rgb(10, 15, 29);
+    private final int panel = Color.rgb(28, 37, 57);
+    private final int blue = Color.rgb(102, 169, 255);
+    private LinearLayout root;
+    private AudioManager audio;
 
-    private TextView text(String value, int size, int color, boolean bold) {
+    int dp(float v) { return (int)(v * getResources().getDisplayMetrics().density + .5f); }
+
+    GradientDrawable shape(int color, int radius) {
+        GradientDrawable d = new GradientDrawable();
+        d.setColor(color);
+        d.setCornerRadius(dp(radius));
+        return d;
+    }
+
+    TextView label(String s, int size, int color, boolean bold) {
         TextView t = new TextView(this);
-        t.setText(value);
-        t.setTextSize(size);
-        t.setTextColor(color);
+        t.setText(s); t.setTextSize(size); t.setTextColor(color);
         if (bold) t.setTypeface(Typeface.DEFAULT, Typeface.BOLD);
         return t;
     }
 
-    private void addLine(LinearLayout parent, String value, int size, int color, boolean bold, int top) {
-        TextView t = text(value, size, color, bold);
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = dp(top);
-        parent.addView(t, p);
+    LinearLayout vertical() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.VERTICAL);
+        return l;
     }
 
-    private LinearLayout card(LinearLayout parent) {
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(dp(18), dp(16), dp(18), dp(16));
-        box.setBackgroundColor(Color.rgb(29, 39, 58));
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(-1, -2);
-        p.topMargin = dp(12);
-        parent.addView(box, p);
-        return box;
+    LinearLayout horizontal() {
+        LinearLayout l = new LinearLayout(this);
+        l.setOrientation(LinearLayout.HORIZONTAL);
+        l.setGravity(Gravity.CENTER_VERTICAL);
+        return l;
     }
 
-    @Override public void onCreate(Bundle state) {
-        super.onCreate(state);
-        getWindow().setStatusBarColor(Color.rgb(12, 18, 30));
-        getWindow().setNavigationBarColor(Color.rgb(12, 18, 30));
-        getWindow().getDecorView().setSystemUiVisibility(0);
+    void addText(LinearLayout p, String s, int size, int color, boolean bold, int top) {
+        TextView t = label(s, size, color, bold);
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(top); p.addView(t, lp);
+    }
 
+    LinearLayout card(LinearLayout p) {
+        LinearLayout c = vertical();
+        c.setPadding(dp(16), dp(15), dp(16), dp(15));
+        c.setBackground(shape(panel, 22));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(-1, -2);
+        lp.topMargin = dp(12); p.addView(c, lp);
+        return c;
+    }
+
+    TextView pill(String s, int color) {
+        TextView t = label(s, 14, Color.WHITE, true);
+        t.setGravity(Gravity.CENTER); t.setPadding(dp(12), dp(12), dp(12), dp(12));
+        t.setBackground(shape(color, 16));
+        return t;
+    }
+
+    void buttonRow(LinearLayout parent, String a, String b, Runnable ra, Runnable rb) {
+        LinearLayout row = horizontal();
+        TextView x = pill(a, Color.rgb(52, 87, 139));
+        TextView y = pill(b, Color.rgb(52, 87, 139));
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(0, dp(62), 1);
+        lp.rightMargin = dp(6); row.addView(x, lp);
+        LinearLayout.LayoutParams rp = new LinearLayout.LayoutParams(0, dp(62), 1);
+        rp.leftMargin = dp(6); row.addView(y, rp);
+        x.setOnClickListener(v -> ra.run()); y.setOnClickListener(v -> rb.run());
+        LinearLayout.LayoutParams outer = new LinearLayout.LayoutParams(-1, -2);
+        outer.topMargin = dp(10); parent.addView(row, outer);
+    }
+
+    void launch(String action, Uri uri) {
+        try {
+            Intent i = new Intent(action);
+            if (uri != null) i.setData(uri);
+            startActivity(i);
+        } catch (Exception e) {
+            Toast.makeText(this, "This app is not available on this phone.", Toast.LENGTH_SHORT).show();
+        }
+    }
+
+    @Override public void onCreate(Bundle b) {
+        super.onCreate(b);
+        audio = (AudioManager)getSystemService(AUDIO_SERVICE);
+        getWindow().setStatusBarColor(bg);
+        getWindow().setNavigationBarColor(bg);
+        showHome();
+    }
+
+    void base(String subtitle) {
         ScrollView scroll = new ScrollView(this);
         scroll.setFillViewport(true);
-        scroll.setBackgroundColor(Color.rgb(12, 18, 30));
-        LinearLayout root = new LinearLayout(this);
-        root.setOrientation(LinearLayout.VERTICAL);
-        root.setPadding(dp(20), dp(28), dp(20), dp(28));
+        scroll.setBackgroundColor(bg);
+        root = vertical();
+        root.setPadding(dp(20), dp(24), dp(20), dp(28));
         scroll.addView(root);
-
-        addLine(root, "iDroid", 32, Color.WHITE, true, 0);
-        addLine(root, "J8 COMPATIBILITY CHECKER", 12, Color.rgb(133, 190, 255), true, 4);
-        addLine(root, "A device information tool for the iDroid v0.8 requirements.", 14, Color.rgb(205, 214, 228), false, 12);
-
-        String model = Build.MANUFACTURER + " " + Build.MODEL;
-        String[] abis = Build.SUPPORTED_ABIS;
-        String abi = abis.length > 0 ? join(abis) : Build.CPU_ABI;
-        ActivityManagerInfo memory = memoryInfo();
-        StatFs stat = new StatFs(Environment.getDataDirectory().getPath());
-        long freeGb = stat.getAvailableBytes() / (1024L * 1024L * 1024L);
-
-        LinearLayout device = card(root);
-        addLine(device, "THIS DEVICE", 12, Color.rgb(133,190,255), true, 0);
-        addLine(device, model, 20, Color.WHITE, true, 8);
-        addLine(device, "Android " + Build.VERSION.RELEASE + "  •  API " + Build.VERSION.SDK_INT, 14, Color.LTGRAY, false, 6);
-        addLine(device, "Supported ABIs: " + abi, 13, Color.LTGRAY, false, 6);
-        addLine(device, String.format(Locale.US, "RAM: %.1f GB total", memory.totalGb), 14, Color.LTGRAY, false, 6);
-        addLine(device, "Free internal storage: " + freeGb + " GB", 14, Color.LTGRAY, false, 6);
-
-        boolean isJ8 = Build.MODEL != null && Build.MODEL.toLowerCase(Locale.US).contains("j8");
-        LinearLayout result = card(root);
-        addLine(result, "iDROID v0.8 RESULT", 12, Color.rgb(133,190,255), true, 0);
-        addLine(result, isJ8 ? "NOT COMPATIBLE" : "REQUIREMENTS NEED MANUAL VERIFICATION", 19,
-                isJ8 ? Color.rgb(255,145,145) : Color.rgb(255,211,125), true, 8);
-        if (isJ8) {
-            addLine(result, "Galaxy J8 uses the Snapdragon 450 platform with Cortex-A53 CPU cores. iDroid v0.8 documents that older Cortex-A53/A73 cores lack the required LSE atomic instructions and are unsupported.", 14, Color.WHITE, false, 10);
-            addLine(result, "This is a hardware limitation, not a setting that can be switched off. A slower mode, smaller APK, or compressed files cannot create LSE instructions. The J8 cannot host iDroid v0.8.", 14, Color.LTGRAY, false, 10);
-        } else {
-            addLine(result, "This checker reports basic Android device details only. It does not perform a verified CPU LSE or kernel-capability test. Check the upstream iDroid requirements before attempting installation.", 14, Color.WHITE, false, 10);
-        }
-
-        LinearLayout requirements = card(root);
-        addLine(requirements, "PUBLISHED iDROID v0.8 REQUIREMENTS", 12, Color.rgb(133,190,255), true, 0);
-        addLine(requirements, "• ARM64 CPU with LSE atomics", 14, Color.WHITE, false, 10);
-        addLine(requirements, "• Supported Linux kernel configuration/version", 14, Color.WHITE, false, 6);
-        addLine(requirements, "• 6 GB RAM minimum for iOS (8 GB recommended; 4 GB experimental)", 14, Color.WHITE, false, 6);
-        addLine(requirements, "• 50 GB free storage", 14, Color.WHITE, false, 6);
-        addLine(requirements, "• Android 10 uses CPU rendering; Vulkan acceleration requires Android 11+", 14, Color.WHITE, false, 6);
-
-        LinearLayout limits = card(root);
-        addLine(limits, "WHAT CAN BE OPTIMIZED?", 12, Color.rgb(133,190,255), true, 0);
-        addLine(limits, "App download size and the checker's memory use can be kept small. Those changes only make this checker lighter; they do not make iDroid compatible.", 14, Color.WHITE, false, 10);
-        addLine(limits, "What cannot be reduced by an app update: the CPU's missing LSE instructions and the required kernel support. These are host-device capabilities.", 14, Color.LTGRAY, false, 10);
-        addLine(limits, "J8 verdict: checker runs on the phone; iDroid v0.8 does not.", 14, Color.rgb(255,190,150), true, 10);
-
-        addLine(root, "This is an informational checker, not an iOS emulator and not an installer. No special permissions or background services are used.", 12, Color.rgb(170,181,199), false, 18);
-        addLine(root, "Upstream requirements: github.com/tiann/iDroid (v0.8)", 12, Color.rgb(133,190,255), false, 8);
+        addText(root, "iDroid Lite", 30, Color.WHITE, true, 0);
+        addText(root, subtitle, 12, blue, true, 3);
         setContentView(scroll);
     }
 
-    private String join(String[] values) {
-        StringBuilder out = new StringBuilder();
-        for (String value : values) { if (out.length() > 0) out.append(", "); out.append(value); }
-        return out.toString();
+    void showHome() {
+        base("J8 EDITION  •  LIGHTWEIGHT ANDROID UI");
+        LinearLayout hero = card(root);
+        addText(hero, "Hello.", 28, Color.WHITE, true, 0);
+        addText(hero, "A compact iOS-inspired interface designed to run on your Galaxy J8.", 15, Color.LTGRAY, false, 8);
+        addText(hero, "This is a visual Android experience, not Apple's iOS or the original iDroid emulator.", 12, Color.rgb(190,200,218), false, 12);
+
+        LinearLayout apps = card(root);
+        addText(apps, "QUICK APPS", 12, blue, true, 0);
+        buttonRow(apps, "☎  Phone", "⚙  Settings",
+                () -> launch(Intent.ACTION_DIAL, null),
+                () -> launch(Intent.ACTION_SETTINGS, null));
+        buttonRow(apps, "▣  Camera", "◎  Browser",
+                () -> launch("android.media.action.IMAGE_CAPTURE", null),
+                () -> launch(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")));
+
+        LinearLayout tools = card(root);
+        addText(tools, "CONTROL CENTRE", 12, blue, true, 0);
+        addText(tools, "Volume control and quick visual toggles.", 14, Color.LTGRAY, false, 6);
+        TextView open = pill("Open Control Centre  →", Color.rgb(54, 104, 171));
+        LinearLayout.LayoutParams op = new LinearLayout.LayoutParams(-1, dp(54));
+        op.topMargin = dp(12); tools.addView(open, op);
+        open.setOnClickListener(v -> showControls());
+
+        LinearLayout info = card(root);
+        addText(info, "BUILT FOR YOUR PHONE", 12, blue, true, 0);
+        addText(info, android.os.Build.MODEL + "  •  Android " + android.os.Build.VERSION.RELEASE, 14, Color.WHITE, false, 8);
+        addText(info, "No accessibility permission, root, or background service required.", 13, Color.LTGRAY, false, 6);
+
+        nav();
     }
 
-    private static class ActivityManagerInfo { double totalGb; }
+    void showControls() {
+        base("CONTROL CENTRE  •  J8 EDITION");
+        LinearLayout c = card(root);
+        addText(c, "Quick controls", 23, Color.WHITE, true, 0);
+        addText(c, "These switches are visual demo controls; they do not change Wi-Fi, Bluetooth, or airplane mode.", 13, Color.LTGRAY, false, 8);
+        buttonRow(c, "Wi-Fi  •  Demo", "Bluetooth  •  Demo", () -> demo("Wi-Fi"), () -> demo("Bluetooth"));
+        buttonRow(c, "Flashlight", "Settings", () -> launch("android.intent.action.MAIN", null), () -> launch(Intent.ACTION_SETTINGS, null));
+        LinearLayout vol = card(root);
+        addText(vol, "MEDIA VOLUME", 12, blue, true, 0);
+        SeekBar seek = new SeekBar(this);
+        seek.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));
+        seek.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));
+        vol.addView(seek);
+        seek.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            public void onProgressChanged(SeekBar s, int p, boolean user) { if (user) audio.setStreamVolume(AudioManager.STREAM_MUSIC, p, 0); }
+            public void onStartTrackingTouch(SeekBar s) {}
+            public void onStopTrackingTouch(SeekBar s) {}
+        });
+        LinearLayout bright = card(root);
+        addText(bright, "BRIGHTNESS PREVIEW", 12, blue, true, 0);
+        SeekBar b = new SeekBar(this); b.setMax(100); b.setProgress(65); bright.addView(b);
+        addText(bright, "Preview slider only. Use Android Settings to change screen brightness.", 12, Color.LTGRAY, false, 4);
+        nav();
+    }
 
-    private ActivityManagerInfo memoryInfo() {
-        android.app.ActivityManager.MemoryInfo info = new android.app.ActivityManager.MemoryInfo();
-        ((android.app.ActivityManager)getSystemService(ACTIVITY_SERVICE)).getMemoryInfo(info);
-        ActivityManagerInfo result = new ActivityManagerInfo();
-        result.totalGb = info.totalMem / (1024.0 * 1024.0 * 1024.0);
-        return result;
+    void demo(String name) {
+        Toast.makeText(this, name + " is a visual demo toggle only.", Toast.LENGTH_SHORT).show();
+    }
+
+    void nav() {
+        LinearLayout bar = horizontal();
+        bar.setPadding(dp(8), dp(8), dp(8), dp(8));
+        bar.setBackground(shape(Color.rgb(24,32,49), 18));
+        TextView home = pill("Home", Color.rgb(52,87,139));
+        TextView control = pill("Control", Color.rgb(52,87,139));
+        TextView about = pill("About", Color.rgb(52,87,139));
+        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(0, dp(48), 1);
+        p.setMargins(dp(3), 0, dp(3), 0);
+        bar.addView(home, p); bar.addView(control, p); bar.addView(about, p);
+        LinearLayout.LayoutParams outer = new LinearLayout.LayoutParams(-1, -2);
+        outer.topMargin = dp(18); root.addView(bar, outer);
+        home.setOnClickListener(v -> showHome());
+        control.setOnClickListener(v -> showControls());
+        about.setOnClickListener(v -> showAbout());
+    }
+
+    void showAbout() {
+        base("ABOUT THIS EDITION");
+        LinearLayout c = card(root);
+        addText(c, "Made for Galaxy J8", 22, Color.WHITE, true, 0);
+        addText(c, "This app is a lightweight iOS-inspired Android UI shell. It runs as a normal app on Android 8.0 and newer.", 14, Color.LTGRAY, false, 10);
+        addText(c, "It does not run iOS apps, replace Android, or bypass iDroid v0.8 CPU requirements. The original iDroid engine cannot be made compatible with the J8's unsupported Cortex-A53 CPU by changing app code.", 14, Color.WHITE, false, 10);
+        addText(c, "Volume slider controls Android media volume. Brightness and connectivity switches are previews only.", 13, Color.LTGRAY, false, 10);
+        nav();
     }
 }
