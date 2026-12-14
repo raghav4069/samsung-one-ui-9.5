@@ -70,7 +70,7 @@ export interface Settings {
 export const DEFAULT_QS = ["wifi", "bt", "data", "airplane", "flash", "rotate", "saver", "dark", "dnd", "record", "shot", "clip"];
 
 export const settings = createStore<Settings>({
-  setupDone: false, theme: "oneui", dark: true, accent: "#3e91ff", iconPack: "oneui", iconShape: "squircle",
+  setupDone: false, theme: "oneui", dark: true, accent: "#0796d2", iconPack: "oneui", iconShape: "squircle",
   iconSize: 56, showLabels: true, cols: 4, rows: 6, layoutLocked: false,
   pages: [
     { widgets: ["search", "clock", "weather"], items: [
