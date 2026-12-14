@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Gaur Center</string>
+    <string name="accessibility_description">Lets Gaur Center show its custom volume panel when volume keys are pressed. It does not disable Samsung system panels.</string>
+</resources>
