@@ -5,7 +5,7 @@ html, body, #root { height: 100%; margin: 0; background: #0a0b0f; overflow: hidd
 body { font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-serif; }
 
 .phone {
-  --accent: #3e91ff;
+  --accent: #0796d2;
   --bg: #f2f3f7; --card: #ffffff; --text: #111214; --sub: #6a6e78;
   --line: rgba(0,0,0,.08); --glass: rgba(255,255,255,.66); --glass2: rgba(255,255,255,.42);
   --r: 24px; --spd: 1; --blur: 24px; --fs: 1;
@@ -15,7 +15,7 @@ body { font-family: "Inter", "Segoe UI", Roboto, system-ui, -apple-system, sans-
   touch-action: none;
 }
 .phone.dark {
-  --bg: #000000; --card: #1c1c1f; --text: #f4f4f6; --sub: #9b9ea8;
+  --bg: #06111e; --card: #13283a; --text: #f4f4f6; --sub: #9b9ea8;
   --line: rgba(255,255,255,.1); --glass: rgba(28,28,32,.62); --glass2: rgba(40,40,46,.45);
 }
 .phone.th-s26:not(.dark) { --bg: #eceef4; }
