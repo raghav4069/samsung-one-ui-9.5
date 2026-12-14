@@ -96,21 +96,38 @@ export function Floating() {
 
 /* ---------------- Volume panel ---------------- */
 export function VolumePanel() {
-  const r = rt.use(); const s = settings.use(); const [, force] = useState(0); useTick(500, Date.now() - r.volPanel < 2500);
+  const r = rt.use(); const s = settings.use(); const [, force] = useState(0); useTick(500, Date.now() - r.volPanel < 3000);
   const bar = useRef<HTMLDivElement>(null); const drag = useRef(false);
-  useEffect(() => { const t = setTimeout(() => force((n) => n + 1), 2600); return () => clearTimeout(t); }, [r.volPanel]);
-  if (Date.now() - r.volPanel > 2500) return null;
-  const setFromY = (y: number) => { const b = bar.current!.getBoundingClientRect(); const p = Math.round(Math.max(0, Math.min(1, 1 - (y - b.top) / b.height)) * 100); settings.set((x) => ({ vol: { ...x.vol, media: p } })); rt.set({ volPanel: Date.now() }); };
-  const mode = s.soundMode; const Icon = mode === "mute" ? VolumeX : mode === "vibrate" ? Vibrate : Volume2;
+  useEffect(() => { const t = setTimeout(() => force((n) => n + 1), 3100); return () => clearTimeout(t); }, [r.volPanel]);
+  if (Date.now() - r.volPanel > 3000) return null;
+  const mode = s.soundMode; const ModeIcon = mode === "mute" ? VolumeX : mode === "vibrate" ? Vibrate : Volume2;
+  const channels = [
+    { key: "media" as const, label: "Media", icon: Volume2 },
+    { key: "ring" as const, label: "Ringtone", icon: Bell },
+    { key: "notif" as const, label: "Notifications", icon: BellOff },
+    { key: "alarm" as const, label: "Alarm", icon: Zap },
+  ];
   return (
-    <div data-nodrag className="a-in glass absolute right-3 top-[150px] z-[110] flex w-[58px] flex-col items-center gap-3 rounded-[30px] px-2 py-4" style={{ touchAction: "none" }}>
-      <button aria-label="Change sound mode" onClick={() => { patch({ soundMode: mode === "sound" ? "vibrate" : mode === "vibrate" ? "mute" : "sound" }); rt.set({ volPanel: Date.now() }); }}><Icon size={20} /></button>
-      <div ref={bar} className="relative h-[170px] w-[34px] overflow-hidden rounded-full" style={{ background: "rgba(120,120,128,.3)" }}
-        onPointerDown={(e) => { drag.current = true; (e.currentTarget as HTMLElement).setPointerCapture(e.pointerId); setFromY(e.clientY); }} onPointerMove={(e) => drag.current && setFromY(e.clientY)} onPointerUp={() => (drag.current = false)}>
-        <div className="absolute inset-x-0 bottom-0 acc-bg" style={{ height: s.vol.media + "%" }} />
-      </div>
-      <div className="text-[12px] font-semibold">{s.vol.media}</div>
-      <BellOff size={0} />
+    <div data-nodrag className="a-in absolute right-3 top-[118px] z-[110] flex w-[82px] flex-col items-center gap-3 rounded-[30px] px-2 py-4"
+      style={{ touchAction: "none", background: "linear-gradient(160deg,rgba(245,249,255,.98),rgba(222,235,248,.97))", color: "#162536", border: "1px solid rgba(255,255,255,.9)", boxShadow: "0 14px 38px rgba(0,0,0,.28)" }}>
+      <button aria-label="Change sound mode" className="flex h-11 w-11 items-center justify-center rounded-full" style={{ background: "#d4e8f8", color: "#087fc6" }}
+        onClick={() => { patch({ soundMode: mode === "sound" ? "vibrate" : mode === "vibrate" ? "mute" : "sound" }); rt.set({ volPanel: Date.now() }); }}><ModeIcon size={20} /></button>
+      {channels.map(({ key, label, icon: Icon }) => (
+        <div key={key} className="flex w-full flex-col items-center gap-1">
+          <Icon size={15} />
+          <div className="text-[9px] font-semibold">{label}</div>
+          <div ref={key === "media" ? bar : undefined} className="relative h-[105px] w-[30px] overflow-hidden rounded-full"
+            style={{ background: "#cbd8e5", touchAction: "none" }}
+            onPointerDown={(ev) => { drag.current = true; (ev.currentTarget as HTMLElement).setPointerCapture(ev.pointerId); const b = ev.currentTarget.getBoundingClientRect(); const p = Math.round(Math.max(0, Math.min(1, 1 - (ev.clientY - b.top) / b.height)) * 100); settings.set((x) => ({ vol: { ...x.vol, [key]: p } })); rt.set({ volPanel: Date.now() }); }}
+            onPointerMove={(ev) => { if (!drag.current) return; const b = ev.currentTarget.getBoundingClientRect(); const p = Math.round(Math.max(0, Math.min(1, 1 - (ev.clientY - b.top) / b.height)) * 100); settings.set((x) => ({ vol: { ...x.vol, [key]: p } })); rt.set({ volPanel: Date.now() }); }}
+            onPointerUp={() => { drag.current = false; }}>
+            <div className="absolute inset-x-0 bottom-0 rounded-full" style={{ height: s.vol[key] + "%", background: "linear-gradient(180deg,#42bdf0,#0787d2)" }} />
+          </div>
+          <div className="text-[10px] font-semibold">{s.vol[key]}</div>
+        </div>
+      ))}
+      <div className="mt-1 h-px w-full" style={{ background: "#c6d6e4" }} />
+      <button aria-label="Open sound settings" className="text-[10px] font-semibold" style={{ color: "#087fc6" }} onClick={() => { rt.set({ volPanel: 0 }); toast("Sound settings are available in the app Settings preview"); }}>Sound</button>
     </div>
   );
 }
