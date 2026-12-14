@@ -29,6 +29,7 @@ public class PanelService extends Service {
     private View panel;
     private AudioManager audio;
     private int dp(float x){return (int)(x*getResources().getDisplayMetrics().density);}
+    private android.content.SharedPreferences prefs(){return getSharedPreferences("gaur_center_settings",MODE_PRIVATE);}
     private int type(){return Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;}
     @Override public void onCreate(){super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);audio=(AudioManager)getSystemService(AUDIO_SERVICE);
         if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=new NotificationChannel("gaur_center_active","Gaur Center",NotificationManager.IMPORTANCE_MIN);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);}
@@ -43,11 +44,11 @@ public class PanelService extends Service {
     private WindowManager.LayoutParams lp(int w,int h,int gravity,int flags){WindowManager.LayoutParams p=new WindowManager.LayoutParams(w,h,type(),flags,PixelFormat.TRANSLUCENT);p.gravity=gravity;return p;}
     private void addHandle(boolean left){
         View v=new View(this); v.setBackgroundColor(Color.TRANSPARENT);
-        WindowManager.LayoutParams p=lp(dp(26),-1,(left?Gravity.LEFT:Gravity.RIGHT)|Gravity.TOP,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        WindowManager.LayoutParams p=lp(dp(64),-1,(left?Gravity.LEFT:Gravity.RIGHT)|Gravity.TOP,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
         p.x=0;p.y=0; wm.addView(v,p); handles.add(v);
         v.setOnTouchListener(new View.OnTouchListener(){float y0,x0; public boolean onTouch(View view,MotionEvent e){
             if(e.getAction()==MotionEvent.ACTION_DOWN){y0=e.getRawY();x0=e.getRawX();return true;}
-            if(e.getAction()==MotionEvent.ACTION_UP){float dy=e.getRawY()-y0;float dx=Math.abs(e.getRawX()-x0); if(dy>dp(65)&&dx<dp(100)){if(left)showControl();else showNotifications();}return true;} return true;
+            if(e.getAction()==MotionEvent.ACTION_UP){float dy=e.getRawY()-y0;float dx=Math.abs(e.getRawX()-x0); if(dy>dp(38)&&dx<dp(150)){if(left)showControl();else showNotifications();}return true;} return true;
         }});
     }
     private GradientDrawable bg(int color,int radius){GradientDrawable d=new GradientDrawable();d.setColor(color);d.setCornerRadius(dp(radius));return d;}
@@ -73,7 +74,7 @@ public class PanelService extends Service {
         showCompactVolume();
     }
     private void showCompactVolume(){
-        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(14),dp(10),dp(14),dp(10));root.setBackground(bg(0xfff4f6fa,24));
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(14),dp(10),dp(14),dp(10));root.setBackground(bg(prefs().getInt("volume_color",0xfff4f6fa),24));
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         TextView title=text("Media volume",16,0xff111827,true);header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
         TextView expand=text("More  ⌄",13,0xff1d4ed8,true);header.addView(expand);root.addView(header);
@@ -81,22 +82,27 @@ public class PanelService extends Service {
         media.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean u){if(u)audio.setStreamVolume(AudioManager.STREAM_MUSIC,p,0);}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
         TextView close=text("×",22,0xff657184,true);close.setGravity(Gravity.CENTER);root.addView(close);
         expand.setOnClickListener(v->showExpandedVolume());close.setOnClickListener(v->hidePanel());
-        showVolumeWindow(root,dp(300),WindowManager.LayoutParams.WRAP_CONTENT,Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        showVolumeWindow(root,volumeWidth(),WindowManager.LayoutParams.WRAP_CONTENT,volumeGravity());
     }
     private void showExpandedVolume(){
-        LinearLayout root=column();root.setPadding(dp(16),dp(14),dp(16),dp(14));
+        LinearLayout root=column();root.setBackground(bg(prefs().getInt("volume_color",0xfff4f6fa),28));root.setPadding(dp(16),dp(14),dp(16),dp(14));
         LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
         header.addView(text("Sound & vibration",19,0xff111827,true),new LinearLayout.LayoutParams(0,-2,1));
         TextView collapse=text("Less  ⌃",13,0xff1d4ed8,true);header.addView(collapse);root.addView(header);
         addSlider(root,"Media",AudioManager.STREAM_MUSIC);addSlider(root,"Ringtone",AudioManager.STREAM_RING);addSlider(root,"Notifications",AudioManager.STREAM_NOTIFICATION);addSlider(root,"Alarm",AudioManager.STREAM_ALARM);
         TextView close=closeButton();root.addView(close);collapse.setOnClickListener(v->showCompactVolume());
-        showVolumeWindow(root,dp(310),WindowManager.LayoutParams.WRAP_CONTENT,Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+        showVolumeWindow(root,volumeWidth(),WindowManager.LayoutParams.WRAP_CONTENT,volumeGravity());
     }
+    private int volumeWidth(){String s=prefs().getString("volume_size","Medium");return dp("Small".equals(s)?250:("Large".equals(s)?340:300));}
+    private int volumeGravity(){return "Left".equals(prefs().getString("volume_position","Right"))?Gravity.LEFT|Gravity.CENTER_VERTICAL:Gravity.RIGHT|Gravity.CENTER_VERTICAL;}
     private void showVolumeWindow(View v,int width,int height,int gravity){
         hidePanel();panel=v;
-        WindowManager.LayoutParams p=lp(width,height,gravity,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
-        p.x=dp(12);p.y=0;
-        try{wm.addView(panel,p);}catch(Exception ignored){panel=null;}
+        int flags=WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN|WindowManager.LayoutParams.FLAG_WATCH_OUTSIDE_TOUCH;
+        WindowManager.LayoutParams p=lp(width,height,gravity,flags);p.x=dp(12);p.y=0;
+        v.setOnTouchListener((view,event)->{if(event.getAction()==MotionEvent.ACTION_OUTSIDE){hidePanel();return true;}return false;});
+        try{wm.addView(panel,p);v.setAlpha(0f);v.setScaleX(0.94f);v.setScaleY(0.94f);v.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(prefs().getInt("volume_anim",180)).start();
+            int timeout=prefs().getInt("volume_timeout",0);if(timeout>0)v.postDelayed(()->{if(panel==v)hidePanel();},timeout);
+        }catch(Exception ignored){panel=null;}
     }
     private void addSlider(LinearLayout root,String label,int stream){
         root.addView(text(label,15,0xff344054,true));SeekBar bar=new SeekBar(this);bar.setMax(audio.getStreamMaxVolume(stream));bar.setProgress(audio.getStreamVolume(stream));root.addView(bar);
