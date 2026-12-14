@@ -124,7 +124,7 @@ public class MainActivity extends Activity {
         addText(apps, "QUICK APPS", 12, blue, true, 0);
         buttonRow(apps, "☎  Phone", "⚙  Settings",
                 () -> launch(Intent.ACTION_DIAL, null),
-                () -> launch(Intent.ACTION_SETTINGS, null));
+                () -> launch("android.settings.SETTINGS", null));
         buttonRow(apps, "▣  Camera", "◎  Browser",
                 () -> launch("android.media.action.IMAGE_CAPTURE", null),
                 () -> launch(Intent.ACTION_VIEW, Uri.parse("https://www.google.com")));
@@ -151,7 +151,7 @@ public class MainActivity extends Activity {
         addText(c, "Quick controls", 23, Color.WHITE, true, 0);
         addText(c, "These switches are visual demo controls; they do not change Wi-Fi, Bluetooth, or airplane mode.", 13, Color.LTGRAY, false, 8);
         buttonRow(c, "Wi-Fi  •  Demo", "Bluetooth  •  Demo", () -> demo("Wi-Fi"), () -> demo("Bluetooth"));
-        buttonRow(c, "Display", "Settings", () -> launch("android.settings.DISPLAY_SETTINGS", null), () -> launch(Intent.ACTION_SETTINGS, null));
+        buttonRow(c, "Display", "Settings", () -> launch("android.settings.DISPLAY_SETTINGS", null), () -> launch("android.settings.SETTINGS", null));
         LinearLayout vol = card(root);
         addText(vol, "MEDIA VOLUME", 12, blue, true, 0);
         SeekBar seek = new SeekBar(this);
