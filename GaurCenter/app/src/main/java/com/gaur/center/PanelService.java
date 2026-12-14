@@ -1,6 +1,9 @@
 package com.gaur.center;
 
 import android.app.Service;
+import android.app.Notification;
+import android.app.NotificationChannel;
+import android.app.NotificationManager;
 import android.content.Intent;
 import android.graphics.Color;
 import android.graphics.PixelFormat;
@@ -27,7 +30,11 @@ public class PanelService extends Service {
     private AudioManager audio;
     private int dp(float x){return (int)(x*getResources().getDisplayMetrics().density);}
     private int type(){return Build.VERSION.SDK_INT>=26?WindowManager.LayoutParams.TYPE_APPLICATION_OVERLAY:WindowManager.LayoutParams.TYPE_PHONE;}
-    @Override public void onCreate(){super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);audio=(AudioManager)getSystemService(AUDIO_SERVICE); addHandle(true); addHandle(false);}
+    @Override public void onCreate(){super.onCreate();wm=(WindowManager)getSystemService(WINDOW_SERVICE);audio=(AudioManager)getSystemService(AUDIO_SERVICE);
+        if(Build.VERSION.SDK_INT>=26){NotificationChannel ch=new NotificationChannel("gaur_center_active","Gaur Center",NotificationManager.IMPORTANCE_MIN);((NotificationManager)getSystemService(NOTIFICATION_SERVICE)).createNotificationChannel(ch);}
+        Notification.Builder nb=Build.VERSION.SDK_INT>=26?new Notification.Builder(this,"gaur_center_active"):new Notification.Builder(this);
+        nb.setSmallIcon(android.R.drawable.ic_menu_view).setContentTitle("Gaur Center is active").setContentText("Edge gestures are ready").setOngoing(true);
+        startForeground(41,nb.build()); addHandle(true); addHandle(false);}
     @Override public int onStartCommand(Intent i,int flags,int id){
         if(i!=null && ACTION_VOLUME.equals(i.getAction())) showVolume(i.getIntExtra("direction",0));
         return START_STICKY;
