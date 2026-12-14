@@ -55,7 +55,7 @@ export function QuickPanel() {
         onPointerUp={(e) => { if (st.current !== null && e.clientY - st.current > 24) rt.set({ panel: true }); st.current = null; }} />}
       <div className="absolute inset-0 z-[90] transition-all t-med" style={{ transform: r.panel ? "none" : "translateY(-104%)", opacity: r.panel ? 1 : 0, pointerEvents: r.panel ? "auto" : "none", background: "rgba(0,0,0,.35)", backdropFilter: "blur(" + s.blurAmt + "px)" }}
         onClick={() => rt.set({ panel: false })}>
-        <div className="glass mx-2 mt-2 flex max-h-[96%] flex-col overflow-hidden" style={{ borderRadius: 38 }} onClick={(e) => e.stopPropagation()}>
+        <div className="glass mx-2 mt-2 flex max-h-[96%] flex-col overflow-hidden" style={{ borderRadius: 30, background: "linear-gradient(155deg, rgba(7,22,42,.98), rgba(12,48,78,.97))", border: "1px solid rgba(86,190,255,.28)", color: "#f4faff", boxShadow: "0 24px 70px rgba(0,0,0,.42)" }} onClick={(e) => e.stopPropagation()}>
           <div className="scroll-y noscroll flex-1 px-4 pb-3 pt-[42px]">
             <div className="mb-3 flex items-center justify-between px-1">
               <div><div className="text-[34px] font-light leading-none">{new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", hour12: false })}</div>
@@ -92,9 +92,9 @@ export function QuickPanel() {
                       onPointerDown={() => { fired.current = false; press.current = window.setTimeout(() => { fired.current = true; longAct(k); }, 520); }}
                       onPointerUp={() => clearTimeout(press.current)} onPointerLeave={() => clearTimeout(press.current)}
                       onClick={() => { if (!fired.current) act(k); }}>
-                      <div className="flex h-[58px] w-[58px] items-center justify-center rounded-full transition-colors t-fast" style={{ background: on ? "var(--accent)" : "var(--glass2)", color: on ? "#fff" : "var(--text)" }}><T.icon size={22} /></div>
-                      <div className="text-[11px] leading-tight">{T.name}</div>
-                      <div className="sub -mt-1 text-[10px]">{k === "record" ? (r.recording ? "Recording" : "Tap") : tileSub(k, !!s.qs[k], r.online)}</div>
+                      <div className="flex h-[58px] w-full items-center justify-center rounded-[19px] transition-colors t-fast" style={{ background: on ? "linear-gradient(135deg,#087fce,#32b9ed)" : "rgba(255,255,255,.105)", color: "#f5fbff", border: on ? "1px solid rgba(120,220,255,.42)" : "1px solid rgba(255,255,255,.08)", boxShadow: on ? "0 7px 20px rgba(0,145,220,.2)" : "none" }}><T.icon size={22} /></div>
+                      <div className="text-[11px] leading-tight text-center text-white/95">{T.name}</div>
+                      <div className="-mt-1 text-[10px] text-sky-100/65">{k === "record" ? (r.recording ? "Recording" : "Tap") : tileSub(k, !!s.qs[k], r.online)}</div>
                     </button>
                   );
                 })}
@@ -117,21 +117,21 @@ export function QuickPanel() {
             </div>}
 
             <div className="mb-1.5 flex items-center justify-between px-1">
-              <div className="text-[14px] font-semibold">Notifications</div>
+              <div className="text-[14px] font-semibold text-white">Notifications</div>
               <div className="flex gap-3 text-[12px]">
                 <button className="flex items-center gap-1 acc-txt" onClick={() => openSettings("notifications")}><History size={13} />History</button>
                 {nl.length > 0 && <button className="flex items-center gap-1 acc-txt" onClick={clearNotifs}><Trash2 size={13} />Clear all</button>}
               </div>
             </div>
-            {nl.length === 0 && <div className="glass2 sub mb-2 rounded-3xl py-6 text-center text-[13px]">{s.qs.dnd ? "Do not disturb is on" : "No notifications"}</div>}
+            {nl.length === 0 && <div className="glass2 mb-2 rounded-3xl py-6 text-center text-[13px] text-sky-100/70">{s.qs.dnd ? "Do not disturb is on" : "No notifications"}</div>}
             <div className="flex flex-col gap-1.5">
               {nl.map((n) => { const h = hide(n.app); return (
-                <div key={n.id} className="a-notif glass2 flex items-start gap-3 rounded-3xl p-3" onClick={() => { dismissNotif(n.id); launchApp(n.app); }}>
+                <div key={n.id} className="a-notif flex items-start gap-3 rounded-3xl p-3" style={{ background: "rgba(255,255,255,.09)", border: "1px solid rgba(130,205,255,.13)" }} onClick={() => { dismissNotif(n.id); launchApp(n.app); }}>
                   <AppIcon id={n.app} size={34} />
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-1 text-[11px] sub"><span>{appById(n.app).name}</span><span>· {new Date(n.at).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</span>{h && <Lock size={10} />}</div>
                     <div className="truncate text-[14px] font-semibold">{h ? "Sensitive content hidden" : n.title}</div>
-                    {s.notif.style === "detailed" && <div className="sub text-[13px] leading-snug">{h ? "Unlock the app to view" : n.body}</div>}
+                    {s.notif.style === "detailed" && <div className="text-[13px] leading-snug text-sky-50/70">{h ? "Unlock the app to view" : n.body}</div>}
                   </div>
                   <button aria-label="Dismiss" onClick={(e) => { e.stopPropagation(); dismissNotif(n.id); }} className="sub p-1"><X size={16} /></button>
                 </div>); })}
