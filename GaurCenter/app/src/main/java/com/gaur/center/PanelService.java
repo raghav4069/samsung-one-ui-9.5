@@ -70,9 +70,33 @@ public class PanelService extends Service {
     }
     private void showVolume(int direction){
         if(direction!=0){int cur=audio.getStreamVolume(AudioManager.STREAM_MUSIC);audio.setStreamVolume(AudioManager.STREAM_MUSIC,Math.max(0,Math.min(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC),cur+direction)),0);}
-        LinearLayout root=column();root.addView(text("Sound & vibration",24,0xff111827,true));
+        showCompactVolume();
+    }
+    private void showCompactVolume(){
+        LinearLayout root=new LinearLayout(this);root.setOrientation(1);root.setPadding(dp(14),dp(10),dp(14),dp(10));root.setBackground(bg(0xfff4f6fa,24));
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        TextView title=text("Media volume",16,0xff111827,true);header.addView(title,new LinearLayout.LayoutParams(0,-2,1));
+        TextView expand=text("More  ⌄",13,0xff1d4ed8,true);header.addView(expand);root.addView(header);
+        SeekBar media=new SeekBar(this);media.setMax(audio.getStreamMaxVolume(AudioManager.STREAM_MUSIC));media.setProgress(audio.getStreamVolume(AudioManager.STREAM_MUSIC));root.addView(media);
+        media.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener(){public void onProgressChanged(SeekBar b,int p,boolean u){if(u)audio.setStreamVolume(AudioManager.STREAM_MUSIC,p,0);}public void onStartTrackingTouch(SeekBar b){}public void onStopTrackingTouch(SeekBar b){}});
+        TextView close=text("×",22,0xff657184,true);close.setGravity(Gravity.CENTER);root.addView(close);
+        expand.setOnClickListener(v->showExpandedVolume());close.setOnClickListener(v->hidePanel());
+        showVolumeWindow(root,dp(300),WindowManager.LayoutParams.WRAP_CONTENT,Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+    }
+    private void showExpandedVolume(){
+        LinearLayout root=column();root.setPadding(dp(16),dp(14),dp(16),dp(14));
+        LinearLayout header=new LinearLayout(this);header.setGravity(Gravity.CENTER_VERTICAL);
+        header.addView(text("Sound & vibration",19,0xff111827,true),new LinearLayout.LayoutParams(0,-2,1));
+        TextView collapse=text("Less  ⌃",13,0xff1d4ed8,true);header.addView(collapse);root.addView(header);
         addSlider(root,"Media",AudioManager.STREAM_MUSIC);addSlider(root,"Ringtone",AudioManager.STREAM_RING);addSlider(root,"Notifications",AudioManager.STREAM_NOTIFICATION);addSlider(root,"Alarm",AudioManager.STREAM_ALARM);
-        root.addView(closeButton());show(root);
+        TextView close=closeButton();root.addView(close);collapse.setOnClickListener(v->showCompactVolume());
+        showVolumeWindow(root,dp(310),WindowManager.LayoutParams.WRAP_CONTENT,Gravity.RIGHT|Gravity.CENTER_VERTICAL);
+    }
+    private void showVolumeWindow(View v,int width,int height,int gravity){
+        hidePanel();panel=v;
+        WindowManager.LayoutParams p=lp(width,height,gravity,WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE|WindowManager.LayoutParams.FLAG_LAYOUT_IN_SCREEN);
+        p.x=dp(12);p.y=0;
+        try{wm.addView(panel,p);}catch(Exception ignored){panel=null;}
     }
     private void addSlider(LinearLayout root,String label,int stream){
         root.addView(text(label,15,0xff344054,true));SeekBar bar=new SeekBar(this);bar.setMax(audio.getStreamMaxVolume(stream));bar.setProgress(audio.getStreamVolume(stream));root.addView(bar);
